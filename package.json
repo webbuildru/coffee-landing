@@ -1,0 +1,13 @@
+{
+  "name": "coffee-portfolio",
+  "private": true,
+  "scripts": {
+    "build:3d": "esbuild src/cup-viewer.js --bundle --minify --format=iife --global-name=CoffeeCup3D --legal-comments=none --outfile=dist/cup-viewer.bundle.js"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
