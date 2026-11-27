@@ -174,8 +174,7 @@ nav{gap:clamp(12px,2.35vw,32px);white-space:nowrap}
 }
 .cup-preview{position:relative;display:grid;place-items:center;width:100%;height:clamp(220px,21vw,290px)}
 .cup-fallback{display:grid;place-items:center;width:100%;height:100%;position:relative;z-index:1}
-.cup-canvas{display:block;width:100%;height:100%;position:absolute;inset:0;z-index:2;cursor:grab;touch-action:pan-y pinch-zoom}
-.cup-canvas[data-dragging="true"]{cursor:grabbing}
+.cup-canvas{display:block;width:100%;height:100%;position:absolute;inset:0;z-index:2}
 .cup-canvas:focus-visible{outline-offset:-4px}
 .cup-stage[data-mode="3d"] .cup-fallback{visibility:hidden}
 .cup-controls{text-align:center;width:100%;display:grid;gap:7px;justify-items:center}

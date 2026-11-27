@@ -13,7 +13,6 @@ const labels = {
 };
 const initialYaw = -0.12;
 const initialPitch = 0;
-const openPitch = 0.64;
 const liquidHeight = 0.865;
 
 function texture(width, height) {
@@ -198,7 +197,6 @@ export function mount(stage) {
     let closed = true;
     let yaw = initialYaw;
     let pitch = initialPitch;
-    let gesture;
     let turnAnimation;
 
     function draw() {
@@ -293,50 +291,31 @@ export function mount(stage) {
       activate();
     });
 
-    canvas.addEventListener("pointerdown", event => {
-      if (gesture || event.button !== 0) return;
-      turnAnimation = undefined;
-      gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
-      canvas.setPointerCapture(event.pointerId);
-      canvas.dataset.dragging = "true";
-    });
-    canvas.addEventListener("pointermove", event => {
-      if (gesture?.id !== event.pointerId) return;
-      yaw += (event.clientX - gesture.x) * 0.018;
-      pitch = MathUtils.clamp(pitch + (event.clientY - gesture.y) * 0.012, -0.65, 1.04);
-      gesture.x = event.clientX;
-      gesture.y = event.clientY;
-      schedule();
-    });
-    for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
-      canvas.addEventListener(name, event => {
-        if (gesture?.id !== event.pointerId) return;
-        gesture = undefined;
-        delete canvas.dataset.dragging;
-      });
+    function turnBy(yawStep, pitchStep) {
+      const goalYaw = (turnAnimation?.goalYaw ?? yaw) + yawStep;
+      const goalPitch = (turnAnimation?.goalPitch ?? pitch) + pitchStep;
+      turn(goalYaw, MathUtils.clamp(goalPitch, -0.65, 1.04));
     }
-    canvas.addEventListener("keydown", event => {
-      const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+
+    const directions = { ArrowLeft: [-0.4, 0], ArrowRight: [0.4, 0], ArrowUp: [0, 0.24], ArrowDown: [0, -0.24] };
+    stage.addEventListener("keydown", event => {
       const step = directions[event.key];
-      if (!step && event.key !== "Home") return;
+      if (!ready || !step) return;
       event.preventDefault();
-      if (event.key === "Home") turn(initialYaw, closed ? initialPitch : openPitch);
-      else turn(yaw + step[0] * 0.4, MathUtils.clamp(pitch + step[1] * 0.24, -0.65, 1.04));
+      turnBy(...step);
     });
     for (const button of controls.querySelectorAll("[data-cup-turn]")) {
-      button.addEventListener("click", () => turn(yaw + Number(button.dataset.cupTurn) * 0.57, pitch));
+      button.addEventListener("click", () => turnBy(Number(button.dataset.cupTurn) * 0.57, 0));
     }
     for (const button of controls.querySelectorAll("[data-cup-tilt]")) {
-      button.addEventListener("click", () => {
-        turn(yaw, MathUtils.clamp(pitch + Number(button.dataset.cupTilt) * 0.24, -0.65, 1.04));
-      });
+      button.addEventListener("click", () => turnBy(0, Number(button.dataset.cupTilt) * 0.24));
     }
     lidButton.addEventListener("click", () => {
       closed = !closed;
       showContents();
       lidButton.toggleAttribute("data-lid-open", !closed);
       if (closed) status.textContent = "Стакан закрыт.";
-      turn(yaw, closed ? initialPitch : openPitch);
+      schedule();
     });
 
     new ResizeObserver(resize).observe(preview);
